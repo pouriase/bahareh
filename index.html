@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Question For You</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffe5ec, #ffc2d1);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 450px;
+            width: 90%;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        h2 { color: #ff4d6d; margin-bottom: 20px; }
+        .btn {
+            background-color: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: scale(1.05); }
+        #noBtn {
+            background-color: #6c757d;
+            position: absolute;
+            transition: all 0.2s ease;
+        }
+        .step { display: none; width: 100%; }
+        .step.active { display: flex; flex-direction: column; align-items: center; }
+        input, select {
+            width: 80%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 2px solid #ffc2d1;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .food-item {
+            border: 2px solid #ffe5ec;
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .food-item:hover { border-color: #ff4d6d; background-color: #ffe5ec; }
+        .food-item.selected { border-color: #ff4d6d; background-color: #ff4d6d; color: white; }
+        .food-emoji { font-size: 40px; display: block; }
+        .hidden-audio { display: none; }
+    </style>
+</head>
+<body>
+
+    <audio id="romanticMusic" loop class="hidden-audio">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="card">
+        <div id="step1" class="step active">
+            <h2>Would you like to go on a date with me? 🌹</h2>
+            <div style="margin-top: 50px; height: 60px;">
+                <button class="btn" id="yesBtn" onclick="nextStep(2); playMusic()">Yes!</button>
+                <button class="btn" id="noBtn" onmouseover="moveNoButton()">No</button>
+            </div>
+        </div>
+
+        <div id="step2" class="step">
+            <h2>Yay! Let's plan it 🥰</h2>
+            <p>Pick a date and time:</p>
+            <input type="datetime-local" id="dateInput">
+            <input type="text" id="locationInput" placeholder="Where should we go? (or leave blank for a surprise)">
+            <button class="btn" onclick="nextStep(3)">Next ➡️</button>
+        </div>
+
+        <div id="step3" class="step">
+            <h2>What are we eating? 🍕</h2>
+            <p>Pick your favorite (or multiple!):</p>
+            <div class="food-grid">
+                <div class="food-item" onclick="toggleFood(this)">
+                    <span class="food-emoji">🍔</span><span>Hamburger</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this)">
+                    <span class="food-emoji">🍕</span><span>Pizza</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this)">
+                    <span class="food-emoji">🌯</span><span>Kebab</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this)">
+                    <span class="food-emoji">🍝</span><span>Pasta</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this)">
+                    <span class="food-emoji">☕</span><span>Coffee</span>
+                </div>
+                <div class="food-item" onclick="toggleFood(this)">
+                    <span class="food-emoji">🍗</span><span>Chicken</span>
+                </div>
+            </div>
+            <button class="btn" style="margin-top: 20px;" onclick="nextStep(4)">Finish! ❤️</button>
+        </div>
+
+        <div id="step4" class="step">
+            <h2>It's a Date! 💖</h2>
+            <p id="romanticMessage">I can't wait to spend this time with you. You mean the world to me, and I'm counting down the minutes! See you soon, beautiful. ✨</p>
+        </div>
+    </div>
+
+    <script>
+        // Function to move to the next step
+        function nextStep(stepNumber) {
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+            document.getElementById('step' + stepNumber).classList.add('active');
+        }
+
+        // Trick "No" button logic
+        function moveNoButton() {
+            const noBtn = document.getElementById('noBtn');
+            // Calculate random positions within the screen bounds
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 50);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 50);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        }
+
+        // Play the romantic music
+        function playMusic() {
+            const audio = document.getElementById('romanticMusic');
+            audio.play().catch(error => console.log("Audio playback waiting for interaction resets."));
+        }
+
+        // Toggle food selection
+        function toggleFood(element) {
+            element.classList.toggle('selected');
+        }
+    </script>
+</body>
+</html>
